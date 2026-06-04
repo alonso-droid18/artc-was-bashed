@@ -1,0 +1,94 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "name": "Autenticacion Rota",
+      "briefing": "Practicante... te escribo desde Teams porque no me acuerdo de tu nombre. El sistema fue HACKEADO a las 8:57am. NO se lo digas a nadie. Ni al CEO. Ni a RRHH. Ni a tu mama. Solo ARREGLALO. Tengo golf a las 12. Si fallas, hablaremos con el departamento legal. Mucha suerte! (emoji de pulgar arriba) — Tu Jefe",
+      "minigames": [
+        {
+          "type": "mcq",
+          "id": "L1_MCQ1",
+          "title": "VULN #1 — Autenticacion Debil",
+          "description": "Analiza el codigo. Cual es la vulnerabilidad principal?",
+          "code_lines": [
+            "# auth.py  —  Sistema de Login Corporativo v1.0",
+            "def check_login(username, password):",
+            "    SECRET = 'admin123'          # TODO: cambiar esto",
+            "    if password == SECRET:",
+            "        return True",
+            "    return False",
+            "",
+            "pwd = input('Ingresa contrasena: ')",
+            "if check_login('admin', pwd):",
+            "    grant_access()"
+          ],
+          "options": [
+            "A.  Hardcoded password en el codigo fuente",
+            "B.  SQL Injection en la autenticacion",
+            "C.  Buffer Overflow en el input()",
+            "D.  Cross-Site Scripting (XSS)"
+          ],
+          "correct": 0,
+          "hint_youtube": "Elimina B y D — no hay SQL ni HTML aqui",
+          "hint_ai": "La contrasena 'admin123' esta escrita directamente en el codigo. Cualquier dev con acceso al repo la puede leer sin autenticarse.",
+          "time": 30
+        },
+        {
+          "type": "mcq",
+          "id": "L1_MCQ2",
+          "title": "VULN #2 — Inyeccion SQL",
+          "description": "Que linea permite una SQL Injection en este codigo?",
+          "code_lines": [
+            "# db.py  —  Consulta de usuarios ARTC S.A.",
+            "import sqlite3",
+            "",
+            "def get_user(username):",
+            "    conn   = sqlite3.connect('empresa.db')",
+            "    cursor = conn.cursor()",
+            "    query  = f\"SELECT * FROM users\"",
+            "    query += f\" WHERE name='{username}'\"",
+            "    cursor.execute(query)    # <- revisa aqui",
+            "    return cursor.fetchall()"
+          ],
+          "options": [
+            "A.  conn = sqlite3.connect('empresa.db')",
+            "B.  query += f\" WHERE name='{username}'\"",
+            "C.  cursor = conn.cursor()",
+            "D.  return cursor.fetchall()"
+          ],
+          "correct": 1,
+          "hint_youtube": "Elimina A y C — son lineas de setup, no de query",
+          "hint_ai": "La variable 'username' viene del usuario y se concatena directamente en la query SQL sin sanitizar. Atacante puede escribir: ' OR '1'='1",
+          "time": 30
+        },
+        {
+          "type": "node_connector",
+          "id": "L1_NODE1",
+          "title": "RED #1 — Recuperar Paquetes Perdidos",
+          "description": "Conecta SRC al DST. Click en nodos adyacentes para trazar ruta. Evita los infectados (rojo).",
+          "time": 45,
+          "nodes": [
+            {"id": 0, "x": 130, "y": 360, "type": "source",      "label": "SRC"},
+            {"id": 1, "x": 350, "y": 190, "type": "normal",      "label": "R-01"},
+            {"id": 2, "x": 350, "y": 360, "type": "infected",    "label": "INF"},
+            {"id": 3, "x": 350, "y": 530, "type": "normal",      "label": "R-02"},
+            {"id": 4, "x": 580, "y": 190, "type": "normal",      "label": "R-03"},
+            {"id": 5, "x": 580, "y": 530, "type": "infected",    "label": "INF"},
+            {"id": 6, "x": 810, "y": 270, "type": "normal",      "label": "R-04"},
+            {"id": 7, "x": 810, "y": 460, "type": "normal",      "label": "R-05"},
+            {"id": 8, "x": 1100,"y": 360, "type": "destination", "label": "DST"}
+          ],
+          "connections": [
+            [0,1],[0,2],[0,3],
+            [1,4],[2,4],
+            [3,5],[3,7],
+            [4,6],
+            [5,7],
+            [6,7],[6,8],
+            [7,8]
+          ]
+        }
+      ]
+    }
+  ]
+}
